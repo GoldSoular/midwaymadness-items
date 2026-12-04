@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
 <title>Midway of Madness: antique items</title>
+<link rel="icon" href="assets/favicon.png">
 <style>
 /* fonts copied from the local Dota 2 install (game/dota/panorama/fonts) */
 @font-face { font-family: Reaver; src: url(fonts/reaver-regular.otf); font-weight: 400; }
@@ -13,7 +14,8 @@
 @font-face { font-family: Radiance; src: url(fonts/radiance-semibold.otf); font-weight: 600; }
 @font-face { font-family: Radiance; src: url(fonts/radiance-bold.otf); font-weight: 700; }
 :root { color-scheme: dark; font: 100%/1.45 Radiance, system-ui, sans-serif; --gold: #dcae62; --muted: #8f8b85; --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
-body { margin: 0; background: #000; color: #efebe3; }
+body { margin: 0; background: #081214;  /* the content art's base colour, seen where the footer fades in */
+  color: #efebe3; }
 /* header art fades into black crowd silhouettes; the title sits in that black band.
    Antiques orbit the carnival car: art 0, ring items 0-100 by depth with the cart at 50 between them, fade 150, title 200. */
 .hero { position: relative; isolation: isolate; height: max(680px, min(100svh, 75vw)); display: grid; place-items: end center; padding: 0 24px 17svh; box-sizing: border-box; overflow: clip; }
@@ -83,6 +85,10 @@ html { scroll-behavior: smooth; }
 /* the item picks up the same green light: a colour-blend wash, opacity-animated in step with its rope */
 .face::after { content: ""; position: absolute; inset: 0; border-radius: 2px; background: #5fbf4a; mix-blend-mode: color; pointer-events: none;
   animation: item-tint var(--lap) var(--sine) calc(var(--d) * -1 - var(--lap) / 4) infinite; }
+/* silver clasp gripping each orbit item (make_frames.py -> assets/frame-top.svg): bar over the top edge, claws hooked on
+   the sides, rope ring through a lug on the bar. Static art inside the scaled .face, so it rides the compositor animation. */
+.face::before { content: ""; position: absolute; z-index: 1; inset: -30px -14px -8px; pointer-events: none;
+  background: url(assets/frame-top.svg) center / 100% 100% no-repeat; }
 /* rope-glow / item-tint keyframes are written by JS (#glow-keys) so the sliders can set strength and span */
 /* merry-go-round: each item also bobs up and down, out of step with its neighbours */
 .orbit.bob .orb-bob { animation: orb-bob 4.6s var(--sine) calc(var(--b) * -1) infinite alternate; }
@@ -90,13 +96,12 @@ html { scroll-behavior: smooth; }
 .orbit.offscreen .thread::after, .orbit.offscreen .face::after, .orbit.offscreen * { animation-play-state: paused; }
 .orbit { pointer-events: none; }  /* decorative: no hover, no tooltips */
 main { position: relative; isolation: isolate; overflow: clip; }
-/* two zones split by the hard riveted divider: Known Recipes on the carnival content background (fades from the hero's
-   black, then continues in the art's own base colour), Incomplete on the tiled smoke that runs down into the footer glow */
+/* recipes on the carnival content background (fades from the hero's black, settles into the art's base colour),
+   which the footer's glow fades in over */
 .zone { padding: 72px max(32px, calc((100% - 1500px) / 2)) 110px; }
 .zone-known { background: linear-gradient(#000, #000e 90px, #000b 190px, #0007 300px, #0003 420px, #0000 560px),
+  linear-gradient(#08121400 calc(100% - 260px), #081214),
   url(assets/content_background.jpg) center top / 100% auto no-repeat, #081214; }
-.zone-partial { padding-top: 150px; padding-bottom: 38vw;
-  background: linear-gradient(#0000 calc(100% - 46vw), #0b3a3a66 calc(100% - 12vw)), url(assets/clouds-tile.jpg) center top / 1125px auto; }
 /* section headings: the title's exact type and gradient, hung on one continuous string of fairy lights.
    Grid [lights | text | lights]: the rope (fairy-rope.png, bulbs removed) runs the full width behind the text,
    bulbs hang only either side of it. The rope sits 20% down the 3/4-scale art (13.6px of 68px); the capitals' middle
@@ -118,84 +123,30 @@ h2::before { grid-column: 1; grid-row: 1; }
 h2::after { grid-column: 3; grid-row: 1; padding: 0 60px 0 0;
   background: url(assets/fairy-lights-end-r.png) right top / auto 68px no-repeat, url(assets/fairy-lights.png) left top / auto 68px;
   background-repeat: no-repeat, round no-repeat; background-origin: border-box, content-box; background-clip: border-box, content-box; }
-/* "showbill" section header, modelled on the Dota event page: big title, cream description, a full string of lights below */
-.showbill { display: grid; justify-items: center; text-align: center; margin-bottom: 64px; }
-.showbill h2 { margin: 0; font-size: clamp(2.6rem, 4.3vw, 4.5rem); }
-.showbill h2 { display: block; width: auto; background: none; }
-.showbill h2::before, .showbill h2::after { content: none; }
-.showbill p { max-width: 39em; margin: .6em 0 0; font: 400 clamp(1.1rem, 1.9vw, 2rem)/1.56 Radiance, sans-serif; color: #d5cfbc; }
-.showbill a { white-space: nowrap; }
-/* half-scale string: end caps plus the bulb tile repeated with "round", so it fits a whole number of tiles (no cut bulbs) */
-.showbill .lights { width: min(1500px, 100%); height: 45px; margin-top: 64px; padding-inline: 40px; box-sizing: border-box;
-  background: url(assets/fairy-lights-end.png) left top / auto 45px no-repeat, url(assets/fairy-lights-end-r.png) right top / auto 45px no-repeat,
-              url(assets/fairy-lights.png) left top / auto 45px;
-  background-repeat: no-repeat, no-repeat, round no-repeat;
-  background-origin: border-box, border-box, content-box; background-clip: border-box, border-box, content-box; }  /* 60 + 90 + 60: one bulb */
-/* section divider: the riveted bar (assets/divider.png) on the seam between the zones, winged eye stamped on its middle */
-.stamp { position: relative; z-index: 2; height: 0; }
-.stamp::before { content: ""; position: absolute; top: 0; left: 50%; width: 100vw; height: 20px; translate: -50% -50%;
-  background: url(assets/divider.png) center / auto 100% repeat-x;
-  filter: drop-shadow(0 4px 10px #000c); }
-/* anchored on the eye's circle (62.4% down the art), not the whole winged shape */
-.stamp img { position: absolute; top: 0; left: 50%; translate: -50% -62.4%; width: 180px; filter: drop-shadow(0 6px 18px #000); }
-/* compact view switch (Firefox has no native <input switch>, so a styled checkbox with role=switch).
-   Dota-style tactile toggle: a recessed dark slot with a bevelled gold plate, gold matching the title's kicker gradient. */
-.zone-known h2 { margin-bottom: 0; }
-.switch { display: flex; align-items: center; justify-content: center; gap: 10px; width: fit-content; margin: -22px auto 52px; cursor: pointer;
-  position: relative; z-index: 1; /* tucked up into the bulb-free gap right under the heading */
-  font: 700 12px Radiance, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #8f7b5f; transition: color 150ms ease; }
-.switch:hover, .switch:has(:checked) { color: #b39573; }
-.switch input { appearance: none; margin: 0; width: 40px; height: 18px; border-radius: 2px; position: relative; cursor: pointer;
-  background: linear-gradient(#07090b, #14181c); box-shadow: inset 0 1px 3px #000, inset 0 0 0 1px #000a, 0 1px 0 #ffffff14, 0 0 0 1px #5a4a35;
-  transition: box-shadow 200ms ease; }
-.switch input:checked { background: linear-gradient(#2a1e0d, #4a3818); box-shadow: inset 0 1px 3px #000, inset 0 0 0 1px #000a, 0 1px 0 #ffffff14, 0 0 0 1px #8a704c, 0 0 10px #d8b98e40; }
-.switch input::before { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 14px; border-radius: 1px;
-  background: linear-gradient(#ebcba5, #c9a97f 45%, #9c7d55);
-  box-shadow: inset 0 1px 0 #fff3dd, inset 0 -1px 0 #6e5534, 0 0 0 1px #2a1f12, 0 2px 3px #000c;
-  filter: saturate(.35) brightness(.7);
-  transition: translate 180ms var(--ease-out), filter 180ms ease, scale 100ms ease; }
-.switch input:checked::before { translate: 18px 0; filter: none; }
-.switch input:focus-visible { outline: 2px solid #d8b98e; outline-offset: 3px; }
-.switch:active input::before { scale: .94 .88; }  /* the plate presses into its slot */
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 56px 24px; }
-section { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
-h3 { margin: 0; font: 600 1.2rem Reaver, serif; line-height: 1.2; letter-spacing: -.01em; color: var(--gold); }
+/* compact grid: small art, no captions (names live in the tooltips); flex-wrap so a short last row is centred */
+.grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 30px 16px; }
+section { width: min(100%, 230px); display: flex; flex-direction: column; align-items: center; gap: 7px; text-align: center; }
+h3 { margin: 0; font: 600 1rem Reaver, serif; line-height: 1.2; letter-spacing: -.01em; color: var(--gold); }
 h3.unconfirmed { color: #cdd6de; }
-section > .icon { width: 88px; height: 64px; margin: 0; box-shadow: 0 0 0 1px var(--gold), 0 6px 24px #dcae6230; }
-ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 14px; margin: 4px 0 0; padding: 0; list-style: none; }
+section > .icon { width: 66px; height: 48px; margin: 0; box-shadow: 0 0 0 1px var(--gold), 0 6px 24px #dcae6230; }
+ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
 li { display: flex; }
 
-.cycle { display: grid; }
-.cycle-result .icon { width: 88px; height: 64px; margin: 0; box-shadow: 0 0 0 1px var(--gold), 0 6px 24px #dcae6230; }
-.cycle > div { grid-area: 1 / 1; opacity: 0; pointer-events: none; transition: opacity 350ms ease-in-out; }
-.cycle > .on { opacity: 1; pointer-events: auto; }
-/* compact: tighter grid, smaller art, captions dropped (names stay in the tooltips) */
-#known.compact { grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 30px 16px; }
-#known.compact section { gap: 7px; }
-#known.compact h3 { font-size: 1rem; }
-#known.compact :is(section > .icon, .cycle-result .icon) { width: 66px; height: 48px; }
-#known.compact ul { gap: 6px; margin: 0; }
-#known.compact figure { width: auto; }
-#known.compact figure .icon { width: 44px; height: 32px; }
-#known.compact figcaption { display: none; }
-/* compact is for scanning: the Vambrace pair and art hold still (Strength: Bracer + Bracer) instead of cycling */
-#known.compact .cycle > div { opacity: 0; pointer-events: none; transition: none; }
-#known.compact .cycle > div:nth-child(2) { opacity: 1; pointer-events: auto; }
-figure { margin: 0; width: 74px; font-size: .75rem; line-height: 1.2; color: #a9b6c1; }
-figcaption { margin-top: 5px; }
-.icon { display: block; width: 58px; height: 42px; margin: auto; border-radius: 2px; object-fit: cover; }
+figure { margin: 0; }
+.icon { display: block; width: 44px; height: 32px; margin: auto; border-radius: 2px; object-fit: cover; }
 [data-item] { cursor: help; transition: filter 120ms ease, transform 120ms ease; }
 [data-item]:hover { filter: brightness(1.2); transform: scale(1.04); }
 .unknown { display: grid; place-items: center; background: #26252b; color: var(--muted); font-size: 1.4rem; }
 section > .unknown { font-size: 1.8rem; }
-.or { padding: 0 2px; line-height: 42px; font-size: .75rem; color: var(--muted); }
-/* footer art (2340x1368, black top half) overlaps the clouds with that black half masked away; below the art a
+.or { padding: 0 2px; line-height: 32px; font-size: .75rem; color: var(--muted); }
+/* footer art (2340x1368, black top half) overlaps the recipes with that black half masked away; below the art a
    plain black band continues from its black base and holds the credits in that negative space */
-.site-foot { --art: calc(100vw * 1368 / 2340); position: relative; margin-top: -43vw; /* ≥ 72% of the art, so the fade sits over the clouds */
+.site-foot { --art: calc(100vw * 1368 / 2340); position: relative; margin-top: calc(var(--art) * -.4); /* its fully masked top overlaps the recipes' bottom padding */
+  pointer-events: none;  /* that transparent overlap must not block item hovers */
   padding: calc(var(--art) + 8px) 24px 40px; text-align: center; font-size: .8rem; color: var(--muted);
   background: #000 url(assets/footer.jpg) center top / 100% auto no-repeat;
   mask-image: linear-gradient(#0000 calc(var(--art) * .4), #000 calc(var(--art) * .72)); }
-.site-foot p { margin: 0; }
+.site-foot p { margin: 0; pointer-events: auto; }
 a { color: var(--gold); }
 
 /* ---- Dota 2 item tooltip ---- */
@@ -266,24 +217,14 @@ a { color: var(--gold); }
 <main>
   <div class="zone zone-known">
     <h2><span>Known Recipes</span></h2>
-    <label class="switch"><input type="checkbox" role="switch" id="compact" autocomplete="off"> Compact view</label>
     <div class="grid" id="known"></div>
   </div>
-  <div class="stamp"><img src="assets/winged-eye.png" alt=""></div>
-  <div class="zone zone-partial">
-    <header class="showbill">
-      <h2><span>Incomplete</span></h2>
-      <p>Half-solved antiques: recipes still missing part of their pairing, and mystery antiques whose recipe nobody has cracked yet.</p>
-      <div class="lights"></div>
-    </header><div class="grid" id="partial"></div></div>
 </main>
 <footer class="site-foot"><p>Item icons and stats from <a href="https://liquipedia.net/dota2/">Liquipedia</a>; antique stats from in-game screenshots where we have them. Game artwork © Valve. Item names follow Liquipedia's spelling.</p></footer>
 <div id="tip" popover="hint"></div>
 <script src="items.js"></script>
 <script>
 // "?" = unknown part, "a|b" = either one. [result, parts]
-// "a~b~c" = cycles through a, b, c in step with every other cycling slot
-const STAT = "Null Talisman~Bracer~Wraith Band";
 const combos = [
   ["Slippers of the Abyss", ["Phase Boots", "Mask of Madness", "Talisman of Evasion", "Recipe"]],
   ["Treads of Ermacor", ["Power Treads", "Vambrace"]],
@@ -291,10 +232,10 @@ const combos = [
   ["Giant's Ring", ["Ring of Health", "Reaver", "Ogre Axe", "Recipe"]],
   ["Timeless Relic", ["Fairy's Trinket", "Mystic Staff", "Recipe"]],
   ["Spell Prism", ["Quickening Charm", "Ultimate Orb"]],
-  ["Minotaur Horn", ["Vanguard", "Sange"]],
+  ["Minotaur Horn", ["Vanguard", "Wind Lace", "Sange", "Recipe"]],
   ["Telescope", ["Aether Lens", "Keen Optic", "Ultimate Orb"]],
   ["Elven Tunic", ["Pelt of the Old Wolf", "Hyperstone", "Talisman of Evasion", "Recipe"]],
-  ["Vambrace", [STAT, STAT, "Recipe"], "Vambrace (Intelligence)~Vambrace~Vambrace (Agility)"],  // result art follows the stat pair
+  ["Vambrace", ["Bracer", "Bracer", "Recipe"]],  // shown as the Strength pair; any two of Null Talisman / Wraith Band / Bracer work
   ["Book of the Dead", ["Necronomicon 3", "Recipe"]],
   ["Dagon 6", ["Dagon 5", "Recipe"]],
   ["Trickster Cloak", ["Solar Crest", "Glimmer Cape"]],
@@ -304,33 +245,19 @@ const combos = [
   ["Watcher's Gaze", ["Desolator", "Helm of Iron Will"]],
   ["Paladin Sword", ["Vampire Fangs", "Sange"]],
   ["Ballista", ["Enchanted Quiver", "Dragon Lance"]],
-  ["Penta-Edged Sword", ["Broom Handle", "?"]],
-  ["Havoc Hammer", ["?", "?"]],
-  ["?", ["Crystalys", "?"]],
+  ["Khanda", ["Phylactery", "Crystalys"]],
+  ["Havoc Hammer", ["Reaver", "Chasm Stone", "Mithril Hammer"]],
+  ["Penta-Edged Sword", ["Broom Handle", "Sacred Relic", "Broadsword", "Recipe"]],
 ];
 const results = new Set(combos.map(c => c[0]));
 const src = n => encodeURIComponent(n === "Dagon 6" ? "Dagon 5" : n).replaceAll("'", "%27");
 const icon = (n, item = n) => n === "?" ? `<span class="icon unknown">?</span>`
   : `<img class="icon" src="icons/${src(n)}.png" alt=""${ITEMS[item] ? ` data-item="${item.replaceAll('"', "&quot;")}"` : ""}>`;
-// result icon; "a~b~c" art cycles with the recipe's cycling slots (same tooltip for every variant)
-const resultIcon = (name, art) => art
-  ? `<div class="cycle cycle-result">${art.split("~").map((a, k) => `<div${k ? "" : ' class="on"'}>${icon(a, name)}</div>`).join("")}</div>`
-  : icon(name);
 const label = n => n === "?" ? "Unknown" : n;
-const part = p => p.includes("~")
-  ? `<li><figure class="cycle">${p.split("~").map((n, k) => `<div${k ? "" : ' class="on"'}>${icon(n)}<figcaption>${label(n)}</figcaption></div>`).join("")}</figure></li>`
-  : "<li>" + p.split("|").map(n => `<figure>${icon(n)}<figcaption>${label(n)}</figcaption></figure>`).join('<span class="or">or</span>') + "</li>";
-for (const [name, parts, art] of combos)
-  (name === "?" || parts.includes("?") ? partial : known).insertAdjacentHTML("beforeend",
-    `<section><h3${ITEMS[name]?.antique && !ITEMS[name].partial ? "" : ' class="unconfirmed"'}>${label(name)}</h3>${resultIcon(name, art)}<ul>${parts.map(part).join("")}</ul></section>`);
-
-// every 2 s all cycling slots step together (pauses while one is hovered, so its tooltip can be read)
-let cycleK = 0;
-setInterval(() => {
-  if (document.querySelector(".cycle:hover")) return;
-  cycleK++;
-  for (const f of document.querySelectorAll(".cycle")) [...f.children].forEach((c, k) => c.classList.toggle("on", k === cycleK % f.children.length));
-}, 2000);
+const part = p => "<li>" + p.split("|").map(n => `<figure>${icon(n)}</figure>`).join('<span class="or">or</span>') + "</li>";
+for (const [name, parts] of combos)
+  known.insertAdjacentHTML("beforeend",
+    `<section><h3${ITEMS[name]?.antique && !ITEMS[name].partial ? "" : ' class="unconfirmed"'}>${label(name)}</h3>${icon(name)}<ul>${parts.map(part).join("")}</ul></section>`);
 
 // First scroll from the top glides the whole way down to the recipes (asked for; only from the very top,
 // every later scroll is native). Custom rAF glide so the curve and length are ours, not the browser's.
@@ -358,17 +285,6 @@ setInterval(() => {
 }
 
 
-// compact view: remembered between visits; a view transition morphs the grid where supported
-{
-  const box = document.querySelector("#compact"), grid = document.querySelector("#known");
-  box.checked = localStorage.getItem("compact") === "1";
-  grid.classList.toggle("compact", box.checked);
-  box.addEventListener("change", () => {
-    localStorage.setItem("compact", box.checked ? "1" : "0");
-    const flip = () => grid.classList.toggle("compact", box.checked);
-    document.startViewTransition ? document.startViewTransition(flip) : flip();
-  });
-}
 
 // wiki text is plain; antique.json text is trusted hand-written HTML
 const esc = s => s.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);

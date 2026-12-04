@@ -129,6 +129,19 @@ const ITEMS = {
   "cost": 505,
   "abilities": []
  },
+ "Broadsword": {
+  "type": "Equipment",
+  "tier": null,
+  "lore": "The classic weapon of choice for knights, this blade is sturdy and reliable for slaying enemies.",
+  "stats": [
+   [
+    "15",
+    "Damage"
+   ]
+  ],
+  "cost": 1000,
+  "abilities": []
+ },
  "Broom Handle": {
   "type": "Neutral",
   "tier": "1",
@@ -148,6 +161,19 @@ const ITEMS = {
    ]
   ],
   "cost": null,
+  "abilities": []
+ },
+ "Chasm Stone": {
+  "type": "Miscellaneous",
+  "tier": null,
+  "lore": "",
+  "stats": [
+   [
+    "40",
+    "Aoe Radius"
+   ]
+  ],
+  "cost": 900,
   "abilities": []
  },
  "Crystalys": {
@@ -684,6 +710,66 @@ const ITEMS = {
   "cost": null,
   "abilities": []
  },
+ "Khanda": {
+  "type": "Magical",
+  "tier": null,
+  "lore": "A blade sharp enough to slice through magic itself.",
+  "stats": [
+   [
+    "450",
+    "Health"
+   ],
+   [
+    "7",
+    "Health Regeneration"
+   ],
+   [
+    "450",
+    "Mana"
+   ],
+   [
+    "3",
+    "Mana Regeneration"
+   ],
+   [
+    "8",
+    "Agility"
+   ],
+   [
+    "8",
+    "Strength"
+   ],
+   [
+    "8",
+    "Intelligence"
+   ]
+  ],
+  "cost": 5600,
+  "abilities": [
+   {
+    "kind": "Passive",
+    "name": "Khanda Empower Spell",
+    "target": "Passive",
+    "desc": "The next unit targeted ability the wielder casts deals additional magical damage in a separate instance, and debuffs the target, applying Break and slowing their movement speed.",
+    "traits": [
+     [
+      "Damage",
+      "250"
+     ],
+     [
+      "Move Speed Slow",
+      "30%"
+     ],
+     [
+      "Duration",
+      "4"
+     ]
+    ],
+    "cd": "9",
+    "mana": null
+   }
+  ]
+ },
  "Mage Slayer": {
   "type": "Weapons",
   "tier": null,
@@ -824,6 +910,19 @@ const ITEMS = {
     "mana": "0"
    }
   ]
+ },
+ "Mithril Hammer": {
+  "type": "Equipment",
+  "tier": null,
+  "lore": "A hammer forged of pure mithril.",
+  "stats": [
+   [
+    "24",
+    "Damage"
+   ]
+  ],
+  "cost": 1600,
+  "abilities": []
  },
  "Mystic Staff": {
   "type": "Secret",
@@ -1042,6 +1141,58 @@ const ITEMS = {
    }
   ]
  },
+ "Phylactery": {
+  "type": "Magical",
+  "tier": null,
+  "lore": "An amulet overflowing with powerful magics.",
+  "stats": [
+   [
+    "6",
+    "Strength"
+   ],
+   [
+    "6",
+    "Agility"
+   ],
+   [
+    "6",
+    "Intelligence"
+   ],
+   [
+    "5.5",
+    "Health Regeneration"
+   ],
+   [
+    "2.25",
+    "Mana Regeneration"
+   ]
+  ],
+  "cost": 2600,
+  "abilities": [
+   {
+    "kind": "Passive",
+    "name": "Phylactery Empower Spell",
+    "target": "Passive",
+    "desc": "The next unit targeted ability the wielder casts deals additional magical damage in a separate instance, and debuffs the target, slowing their movement speed.",
+    "traits": [
+     [
+      "Damage",
+      "130"
+     ],
+     [
+      "Move Speed Slow",
+      "40%"
+     ],
+     [
+      "Duration",
+      "2"
+     ]
+    ],
+    "cd": "8",
+    "mana": null
+   }
+  ]
+ },
  "Power Treads": {
   "type": "Accessories",
   "tier": null,
@@ -1170,6 +1321,19 @@ const ITEMS = {
    ]
   ],
   "cost": 700,
+  "abilities": []
+ },
+ "Sacred Relic": {
+  "type": "Secret",
+  "tier": null,
+  "lore": "An ancient weapon that often turns the tides of war.",
+  "stats": [
+   [
+    "55",
+    "Damage"
+   ]
+  ],
+  "cost": 3400,
   "abilities": []
  },
  "Sange": {
@@ -1594,6 +1758,19 @@ const ITEMS = {
     "mana": "90"
    }
   ]
+ },
+ "Wind Lace": {
+  "type": "Miscellaneous",
+  "tier": null,
+  "lore": "Hasten to battle on wind-touched heels.",
+  "stats": [
+   [
+    "15",
+    "Movement Speed"
+   ]
+  ],
+  "cost": 225,
+  "abilities": []
  },
  "Wraith Band": {
   "type": "Accessories",
