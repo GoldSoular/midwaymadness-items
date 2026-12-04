@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Midway of Madness: antique items</title>
+<style>
+/* fonts copied from the local Dota 2 install (game/dota/panorama/fonts) */
+@font-face { font-family: Reaver; src: url(fonts/reaver-regular.otf); font-weight: 400; }
+@font-face { font-family: Reaver; src: url(fonts/reaver-semibold.otf); font-weight: 600; }
+@font-face { font-family: Reaver; src: url(fonts/reaver-bold.otf); font-weight: 700; }
+@font-face { font-family: Reaver; src: url(fonts/reaver-black.otf); font-weight: 900; }
+@font-face { font-family: Radiance; src: url(fonts/radiance-regular.otf); font-weight: 400; }
+@font-face { font-family: Radiance; src: url(fonts/radiance-semibold.otf); font-weight: 600; }
+@font-face { font-family: Radiance; src: url(fonts/radiance-bold.otf); font-weight: 700; }
+:root { color-scheme: dark; font: 100%/1.45 Radiance, system-ui, sans-serif; --gold: #dcae62; --muted: #8f8b85; --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
+body { margin: 0; background: #000; color: #efebe3; }
+/* header art fades into black crowd silhouettes; the title sits in that black band.
+   Antiques orbit the carnival car: art 0, ring items 0-100 by depth with the cart at 50 between them, fade 150, title 200. */
+.hero { position: relative; isolation: isolate; height: max(680px, min(100svh, 75vw)); display: grid; place-items: end center; padding: 0 24px 17svh; box-sizing: border-box; overflow: clip; }
+.hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
+.car { position: absolute; z-index: 50; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; pointer-events: none; }
+.hero::after { content: ""; position: absolute; z-index: 150; inset: auto 0 0; height: 12%; background: linear-gradient(transparent, #000); }
+.hero-title { position: relative; z-index: 200; display: grid; justify-items: center; gap: 6px; text-align: center; }
+.hero-title > * { position: relative; z-index: 1; margin: 0; }
+/* offset lives on a wrapper: Firefox drops background-clip:text on an element that is itself translated */
+.title-text { display: grid; justify-items: center; translate: 0 var(--text-y, 0px); }
+.title-text > * { margin: 0; }
+.emblem { width: min(var(--logo-w, 310px), 48vw); margin-bottom: 4px; translate: -4% var(--logo-y, 0px); /* art sits right of centre in its image */ filter: drop-shadow(0 10px 30px #000); }
+/* Title block matched to the Dota news post, measured from the reference screenshot:
+   kicker Radiance Bold at .25 of the title size, gradient #ebcba5 -> #b39573 across its caps;
+   title Reaver SemiBold (stroke width matched), tracking -0.018em, cream-gold -> grey -> periwinkle across the cap height;
+   body Radiance Regular at .33 of the title size, line-height 1.29, flat #819eab.
+   Gradient stops are placed on the cap box: with line-height 1, Reaver caps run 5.6%-86.7% of the line (measured in Firefox). */
+.hero-title { --t: clamp(2.8rem, 6.4vw, 5.6rem); }
+.kicker { font: 700 calc(var(--t) * .25)/1 Radiance, sans-serif; letter-spacing: .03em; text-transform: uppercase;
+  background: linear-gradient(#ebcba5 16.8%, #b39573 84%); background-clip: text; color: transparent;
+  margin-bottom: calc(var(--t) * .2); filter: drop-shadow(0 1px 2px #0008); }
+h1 { font: 600 var(--t)/1 Reaver, serif; text-transform: uppercase; letter-spacing: -.018em;
+  background: linear-gradient(#f7ebd0 6.4%, #ddc99d 21.8%, #c8b383 35%, #b0a38a 43%, #9f9a95 50.5%, #868a9b 57.5%,
+                              #7e89aa 64%, #8192c8 71.3%, #8098e2 79.1%, #748eda 86.7%);
+  background-clip: text; color: transparent; filter: drop-shadow(0 1px 2px #0008); }
+.hero-title p { max-width: 31em; margin-top: calc(var(--t) * var(--intro-gap)); font: 400 calc(var(--t) * var(--intro-size))/var(--intro-lh) Radiance, sans-serif; color: #819eab; }
+.hero-title a { white-space: nowrap; }
+/* Orbit runs entirely as CSS animations of translate/scale/opacity, so Firefox keeps it on the compositor:
+   no per-frame JS, immune to main-thread work. Two sine movers 90° apart trace an exact ellipse.
+   JS only sets the ring centre and radii (--rx/--ry) on resize. */
+.orbit { --sine: linear(0, 0.0024, 0.0096, 0.0215, 0.0381, 0.059, 0.0843, 0.1135, 0.1464, 0.1828, 0.2222, 0.2643, 0.3087, 0.3549, 0.4025, 0.451, 0.5, 0.549, 0.5975, 0.6451, 0.6913, 0.7357, 0.7778, 0.8172, 0.8536, 0.8865, 0.9157, 0.941, 0.9619, 0.9785, 0.9904, 0.9976, 1); --lap: 64s; position: absolute; width: 0; height: 0; } /* no z-index: items must stack against the cart */
+/* scroll cue under the intro */
+html { scroll-behavior: smooth; }
+.scroll-cue { position: absolute; z-index: 200; bottom: 2svh; left: 50%; translate: -50% 0; display: grid; justify-items: center; gap: 6px;
+  font-weight: 700; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: #d8b98e; text-decoration: none; opacity: .85; transition: opacity 150ms ease; }
+.scroll-cue:hover { opacity: 1; }
+.scroll-cue svg { width: 22px; height: 22px; animation: cue 1.4s cubic-bezier(0.77, 0, 0.175, 1) infinite alternate; }
+@keyframes cue { from { translate: 0 -3px; } to { translate: 0 5px; } }
+/* --ease-x/--ease-y (set by JS) re-time the ring so items don't crawl at the far ends; orb-z keeps nearer items on top */
+.orb, .orb-y, .orb-bob { position: absolute; }
+.orb { animation: orb-x calc(var(--lap) / 2) var(--ease-x) calc(var(--d) * -1) infinite alternate,
+                  orb-z var(--lap) linear calc(var(--d) * -1 - var(--lap) / 4) infinite; }
+.orb-y { animation: orb-y calc(var(--lap) / 2) var(--ease-y) calc(var(--d) * -1 - var(--lap) / 4) infinite alternate; }
+@keyframes orb-z { from { z-index: 0; } 50% { z-index: 100; } to { z-index: 0; } }
+@keyframes orb-x { from { translate: var(--rx) 0; } to { translate: calc(var(--rx) * -1) 0; } }
+@keyframes orb-y { from { translate: 0 calc(var(--ry) * -1); } to { translate: 0 var(--ry); } }
+.face { position: absolute; width: 116px; height: 84px; margin: -42px 0 0 -58px;
+  animation: orb-scale calc(var(--lap) / 2) var(--ease-y) calc(var(--d) * -1 - var(--lap) / 4) infinite alternate; }
+.face img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 2px; }
+.face img:first-child { box-shadow: 0 8px 22px #000b; }
+/* items stay opaque; at the back a static greyscale copy fades in (opacity only, so it stays on the compositor) */
+.face .grey { filter: grayscale(1) brightness(.85); pointer-events: none;
+  animation: orb-grey calc(var(--lap) / 2) var(--ease-y) calc(var(--d) * -1 - var(--lap) / 4) infinite alternate; }
+@keyframes orb-scale { from { scale: var(--back-scale); } to { scale: 1; } }
+@keyframes orb-grey { from { opacity: var(--back-grey); } to { opacity: 0; } }
+/* rope up to the top of the header, like the art's hanging ornaments */
+.thread { position: absolute; left: -2px; bottom: 0; width: 4px; height: 3000px; border-radius: 2px; box-shadow: 0 0 0 .5px #0006;
+  /* coiled rope: diagonal twists, each strand shaded dark -> light -> dark, with side shading so it reads round */
+  background: linear-gradient(90deg, #0009, #0000 35% 60%, #000a),
+              repeating-linear-gradient(-58deg, #07130c 0, #0c2016 2.2px, #163625 2.9px, #0c2016 3.6px, #07130c 4.8px); }
+/* lit copy of the rope, faded in by depth: full at the back middle (under the chandelier glow), off at the sides and front */
+.thread::after { content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: linear-gradient(90deg, #0007, #0000 35% 60%, #0008),
+              repeating-linear-gradient(-58deg, #2a5a2e 0, #3f7a40 2.2px, #66a35a 2.9px, #3f7a40 3.6px, #2a5a2e 4.8px);
+  box-shadow: 0 0 6px #6fbf5a55;
+  animation: rope-glow var(--lap) var(--sine) calc(var(--d) * -1 - var(--lap) / 4) infinite; }
+/* the item picks up the same green light: a colour-blend wash, opacity-animated in step with its rope */
+.face::after { content: ""; position: absolute; inset: 0; border-radius: 2px; background: #5fbf4a; mix-blend-mode: color; pointer-events: none;
+  animation: item-tint var(--lap) var(--sine) calc(var(--d) * -1 - var(--lap) / 4) infinite; }
+/* rope-glow / item-tint keyframes are written by JS (#glow-keys) so the sliders can set strength and span */
+/* merry-go-round: each item also bobs up and down, out of step with its neighbours */
+.orbit.bob .orb-bob { animation: orb-bob 4.6s var(--sine) calc(var(--b) * -1) infinite alternate; }
+@keyframes orb-bob { from { translate: 0 calc(var(--bob) * -1); } to { translate: 0 var(--bob); } }
+.orbit.offscreen .thread::after, .orbit.offscreen .face::after, .orbit.offscreen * { animation-play-state: paused; }
+.orbit { pointer-events: none; }  /* decorative: no hover, no tooltips */
+main { position: relative; isolation: isolate; overflow: clip; }
+/* two zones split by the hard riveted divider: Known Recipes on the carnival content background (fades from the hero's
+   black, then continues in the art's own base colour), Incomplete on the tiled smoke that runs down into the footer glow */
+.zone { padding: 72px max(32px, calc((100% - 1500px) / 2)) 110px; }
+.zone-known { background: linear-gradient(#000, #000e 90px, #000b 190px, #0007 300px, #0003 420px, #0000 560px),
+  url(assets/content_background.jpg) center top / 100% auto no-repeat, #081214; }
+.zone-partial { padding-top: 150px; padding-bottom: 38vw;
+  background: linear-gradient(#0000 calc(100% - 46vw), #0b3a3a66 calc(100% - 12vw)), url(assets/clouds-tile.jpg) center top / 1125px auto; }
+/* section headings: the title's exact type and gradient, hung on one continuous string of fairy lights.
+   Grid [lights | text | lights]: the rope (fairy-rope.png, bulbs removed) runs the full width behind the text,
+   bulbs hang only either side of it. The rope sits 20% down the 3/4-scale art (13.6px of 68px); the capitals' middle
+   is 46% of the 1em line, so the rope passes through the middle of the lettering. */
+h2 { display: grid; grid-template-columns: 1fr auto 1fr; gap: 28px; align-items: start;
+  width: min(1500px, 100%); margin: 0 auto 44px;
+  font: 600 clamp(1.9rem, 3vw, 2.6rem)/1 Reaver, serif; text-transform: uppercase; letter-spacing: -.018em;
+  background: url(assets/fairy-rope.png?v=2) 0 calc(.46em - 13.6px) / auto 68px repeat-x; }
+h2 span { grid-column: 2;
+  background: linear-gradient(#f7ebd0 6.4%, #ddc99d 21.8%, #c8b383 35%, #b0a38a 43%, #9f9a95 50.5%, #868a9b 57.5%,
+                              #7e89aa 64%, #8192c8 71.3%, #8098e2 79.1%, #748eda 86.7%);
+  background-clip: text; color: transparent; filter: drop-shadow(0 1px 2px #0008); white-space: nowrap; }
+/* side strings: end cap on the outer edge, bulb tile repeated with "round" so no bulb is ever cut */
+h2::before, h2::after { content: ""; height: 68px; margin-top: calc(.46em - 13.6px); padding-left: 60px; box-sizing: border-box;
+  background: url(assets/fairy-lights-end.png) left top / auto 68px no-repeat, url(assets/fairy-lights.png) left top / auto 68px;
+  background-repeat: no-repeat, round no-repeat;
+  background-origin: border-box, content-box; background-clip: border-box, content-box; }
+h2::before { grid-column: 1; grid-row: 1; }
+h2::after { grid-column: 3; grid-row: 1; padding: 0 60px 0 0;
+  background: url(assets/fairy-lights-end-r.png) right top / auto 68px no-repeat, url(assets/fairy-lights.png) left top / auto 68px;
+  background-repeat: no-repeat, round no-repeat; background-origin: border-box, content-box; background-clip: border-box, content-box; }
+/* "showbill" section header, modelled on the Dota event page: big title, cream description, a full string of lights below */
+.showbill { display: grid; justify-items: center; text-align: center; margin-bottom: 64px; }
+.showbill h2 { margin: 0; font-size: clamp(2.6rem, 4.3vw, 4.5rem); }
+.showbill h2 { display: block; width: auto; background: none; }
+.showbill h2::before, .showbill h2::after { content: none; }
+.showbill p { max-width: 39em; margin: .6em 0 0; font: 400 clamp(1.1rem, 1.9vw, 2rem)/1.56 Radiance, sans-serif; color: #d5cfbc; }
+.showbill a { white-space: nowrap; }
+/* half-scale string: end caps plus the bulb tile repeated with "round", so it fits a whole number of tiles (no cut bulbs) */
+.showbill .lights { width: min(1500px, 100%); height: 45px; margin-top: 64px; padding-inline: 40px; box-sizing: border-box;
+  background: url(assets/fairy-lights-end.png) left top / auto 45px no-repeat, url(assets/fairy-lights-end-r.png) right top / auto 45px no-repeat,
+              url(assets/fairy-lights.png) left top / auto 45px;
+  background-repeat: no-repeat, no-repeat, round no-repeat;
+  background-origin: border-box, border-box, content-box; background-clip: border-box, border-box, content-box; }  /* 60 + 90 + 60: one bulb */
+/* section divider: the riveted bar (assets/divider.png) on the seam between the zones, winged eye stamped on its middle */
+.stamp { position: relative; z-index: 2; height: 0; }
+.stamp::before { content: ""; position: absolute; top: 0; left: 50%; width: 100vw; height: 20px; translate: -50% -50%;
+  background: url(assets/divider.png) center / auto 100% repeat-x;
+  filter: drop-shadow(0 4px 10px #000c); }
+/* anchored on the eye's circle (62.4% down the art), not the whole winged shape */
+.stamp img { position: absolute; top: 0; left: 50%; translate: -50% -62.4%; width: 180px; filter: drop-shadow(0 6px 18px #000); }
+/* compact view switch (Firefox has no native <input switch>, so a styled checkbox with role=switch).
+   Dota-style tactile toggle: a recessed dark slot with a bevelled gold plate, gold matching the title's kicker gradient. */
+.zone-known h2 { margin-bottom: 0; }
+.switch { display: flex; align-items: center; justify-content: center; gap: 10px; width: fit-content; margin: -22px auto 52px; cursor: pointer;
+  position: relative; z-index: 1; /* tucked up into the bulb-free gap right under the heading */
+  font: 700 12px Radiance, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #8f7b5f; transition: color 150ms ease; }
+.switch:hover, .switch:has(:checked) { color: #b39573; }
+.switch input { appearance: none; margin: 0; width: 40px; height: 18px; border-radius: 2px; position: relative; cursor: pointer;
+  background: linear-gradient(#07090b, #14181c); box-shadow: inset 0 1px 3px #000, inset 0 0 0 1px #000a, 0 1px 0 #ffffff14, 0 0 0 1px #5a4a35;
+  transition: box-shadow 200ms ease; }
+.switch input:checked { background: linear-gradient(#2a1e0d, #4a3818); box-shadow: inset 0 1px 3px #000, inset 0 0 0 1px #000a, 0 1px 0 #ffffff14, 0 0 0 1px #8a704c, 0 0 10px #d8b98e40; }
+.switch input::before { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 14px; border-radius: 1px;
+  background: linear-gradient(#ebcba5, #c9a97f 45%, #9c7d55);
+  box-shadow: inset 0 1px 0 #fff3dd, inset 0 -1px 0 #6e5534, 0 0 0 1px #2a1f12, 0 2px 3px #000c;
+  filter: saturate(.35) brightness(.7);
+  transition: translate 180ms var(--ease-out), filter 180ms ease, scale 100ms ease; }
+.switch input:checked::before { translate: 18px 0; filter: none; }
+.switch input:focus-visible { outline: 2px solid #d8b98e; outline-offset: 3px; }
+.switch:active input::before { scale: .94 .88; }  /* the plate presses into its slot */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 56px 24px; }
+section { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+h3 { margin: 0; font: 600 1.2rem Reaver, serif; line-height: 1.2; letter-spacing: -.01em; color: var(--gold); }
+h3.unconfirmed { color: #cdd6de; }
+section > .icon { width: 88px; height: 64px; margin: 0; box-shadow: 0 0 0 1px var(--gold), 0 6px 24px #dcae6230; }
+ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 14px; margin: 4px 0 0; padding: 0; list-style: none; }
+li { display: flex; }
+
+.cycle { display: grid; }
+.cycle-result .icon { width: 88px; height: 64px; margin: 0; box-shadow: 0 0 0 1px var(--gold), 0 6px 24px #dcae6230; }
+.cycle > div { grid-area: 1 / 1; opacity: 0; pointer-events: none; transition: opacity 350ms ease-in-out; }
+.cycle > .on { opacity: 1; pointer-events: auto; }
+/* compact: tighter grid, smaller art, captions dropped (names stay in the tooltips) */
+#known.compact { grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 30px 16px; }
+#known.compact section { gap: 7px; }
+#known.compact h3 { font-size: 1rem; }
+#known.compact :is(section > .icon, .cycle-result .icon) { width: 66px; height: 48px; }
+#known.compact ul { gap: 6px; margin: 0; }
+#known.compact figure { width: auto; }
+#known.compact figure .icon { width: 44px; height: 32px; }
+#known.compact figcaption { display: none; }
+/* compact is for scanning: the Vambrace pair and art hold still (Strength: Bracer + Bracer) instead of cycling */
+#known.compact .cycle > div { opacity: 0; pointer-events: none; transition: none; }
+#known.compact .cycle > div:nth-child(2) { opacity: 1; pointer-events: auto; }
+figure { margin: 0; width: 74px; font-size: .75rem; line-height: 1.2; color: #a9b6c1; }
+figcaption { margin-top: 5px; }
+.icon { display: block; width: 58px; height: 42px; margin: auto; border-radius: 2px; object-fit: cover; }
+[data-item] { cursor: help; transition: filter 120ms ease, transform 120ms ease; }
+[data-item]:hover { filter: brightness(1.2); transform: scale(1.04); }
+.unknown { display: grid; place-items: center; background: #26252b; color: var(--muted); font-size: 1.4rem; }
+section > .unknown { font-size: 1.8rem; }
+.or { padding: 0 2px; line-height: 42px; font-size: .75rem; color: var(--muted); }
+/* footer art (2340x1368, black top half) overlaps the clouds with that black half masked away; below the art a
+   plain black band continues from its black base and holds the credits in that negative space */
+.site-foot { --art: calc(100vw * 1368 / 2340); position: relative; margin-top: -43vw; /* ≥ 72% of the art, so the fade sits over the clouds */
+  padding: calc(var(--art) + 8px) 24px 40px; text-align: center; font-size: .8rem; color: var(--muted);
+  background: #000 url(assets/footer.jpg) center top / 100% auto no-repeat;
+  mask-image: linear-gradient(#0000 calc(var(--art) * .4), #000 calc(var(--art) * .72)); }
+.site-foot p { margin: 0; }
+a { color: var(--gold); }
+
+/* ---- Dota 2 item tooltip ---- */
+#tip {
+  inset: auto; margin: 0; padding: 0; border: 0; width: 340px;
+  background: #1b1e22; color: #c9d1d8; font-size: 14px; line-height: 1.4;
+  box-shadow: 0 0 0 1px #000, 0 0 0 2px #3a4048, 0 12px 32px #000c;
+  opacity: 0; translate: 0 4px;
+  transition: opacity 150ms var(--ease-out), translate 150ms var(--ease-out), display 150ms allow-discrete, overlay 150ms allow-discrete;
+}
+#tip.verified { box-shadow: 0 0 0 1px #000, 0 0 0 2px #d9a845, 0 0 18px #d9a84540, 0 12px 32px #000c; }
+#tip:popover-open { opacity: 1; translate: 0; }
+@starting-style { #tip:popover-open { opacity: 0; translate: 0 4px; } }
+.t-head {
+  display: flex; gap: 12px; align-items: center; padding: 10px 12px;
+  /* header texture rebuilt from in-game tooltips (make_header.py) */
+  background: url(header.png) center / 100% 100%;
+  border-bottom: 1px solid #0009;
+}
+.t-head img { width: 60px; height: 44px; flex: none; box-shadow: 0 0 0 1px #000, 0 2px 6px #000a; }
+.t-name { margin: 0; font-family: Reaver, serif; font-size: 18px; font-weight: 600; line-height: 1.1; letter-spacing: .02em; text-transform: uppercase; color: #fff; text-shadow: 0 1px 2px #000; }
+.t-sub { margin-top: 3px; display: flex; gap: 8px; align-items: baseline; font-size: 13px; color: #9aa6b0; }
+.t-gold, .t-antique { font-weight: 700; color: #e8b64a; }
+.t-gold::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 5px; vertical-align: -1px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff3b0, #e8b64a 45%, #8a5f14); }
+.t-antique { text-transform: uppercase; letter-spacing: .04em; }
+.t-antique::before { content: ""; display: inline-block; width: 13px; height: 12px; margin-right: 5px; vertical-align: -1px; background: currentColor;
+  /* little temple: pediment, three columns, base */
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 13 12'%3E%3Cpath d='M6.5 0 13 3.5H0zM1 4.5h2v5H1zm4.5 0h2v5h-2zm4.5 0h2v5h-2zM0 10h13v2H0z'/%3E%3C/svg%3E") center / contain no-repeat; }
+.t-body { padding: 8px 12px 12px; display: grid; gap: 8px; }
+.t-ability { font-size: 12.5px; color: #7f8e9c; text-transform: uppercase; letter-spacing: .03em; padding-bottom: 6px; border-bottom: 1px solid #2c3238; }
+.t-ability b { font-weight: 400; text-transform: none; color: #a9b6c2; font-size: 13.5px; }
+.t-stats { margin: 0; padding: 0; list-style: none; display: block; }
+.t-stats li { display: block; color: #9aa6b0; font-weight: 600; }
+.t-stats li::after { content: none; }
+.t-stats b, .t-block b, .t-traits b { color: #fff; font-weight: 700; }
+.t-block { background: #252a31; }
+.t-block > div:first-child { display: flex; align-items: center; gap: 8px; padding: 4px 10px; font-weight: 600; color: #e6ecf1;
+  background: linear-gradient(90deg, #353c45, #2b3038); }
+.t-block.active > div:first-child { background: linear-gradient(90deg, #3c4170, #2d3150 70%, #262a42); }
+.t-block.active { background: #262b3c; }
+.t-block p { margin: 0; padding: 6px 10px 8px; color: #a9b4be; white-space: pre-line; }
+.t-cost { margin-left: auto; display: flex; gap: 10px; font-weight: 600; color: #fff; }
+.t-cost span::before { content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 4px; vertical-align: -1px; border-radius: 3px; }
+.cd::before { background: linear-gradient(135deg, #fff 0 50%, #8d96a0 50%); }
+.mp::before { background: linear-gradient(#36a3e6, #1d6fb0); }
+.hp::before { background: linear-gradient(#7fd05a, #3a8a2a); }
+.t-traits { padding: 0 10px 8px; font-size: 13px; color: #8492a0; }
+.t-note { padding: 6px 10px; background: #23272c; color: #85919c; font-size: 13px; }
+.t-lore { padding: 7px 10px; background: #15181b; color: #6f7a84; font-style: italic; font-size: 13px; }
+.t-src { font-size: 11.5px; color: #66717b; }
+.str { color: #e2492f; } .agi { color: #3ec43e; } .int { color: #3fc6e8; }
+</style>
+<header class="hero">
+  <img class="hero-bg" src="assets/header.jpg" alt="">
+  <img class="car" src="assets/carnival-cart.png" alt="">
+  <div class="orbit bob"></div>
+  <div class="hero-title">
+    <img class="emblem" src="assets/dark-carnival.png" alt="Dark Carnival">
+    <div class="title-text">
+    <div class="kicker">Midway of Madness</div>
+    <h1>Antique Items</h1>
+    <p>Every antique recipe found so far in <a href="https://www.reddit.com/r/DotA2/s/pGQhTHsdUK">the r/DotA2 megathread</a>. Hover any item for stats; gold means confirmed in-game.</p>
+    </div>
+  </div>
+  <a class="scroll-cue" href="#known">Scroll for the recipes<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></a>
+</header>
+<main>
+  <div class="zone zone-known">
+    <h2><span>Known Recipes</span></h2>
+    <label class="switch"><input type="checkbox" role="switch" id="compact" autocomplete="off"> Compact view</label>
+    <div class="grid" id="known"></div>
+  </div>
+  <div class="stamp"><img src="assets/winged-eye.png" alt=""></div>
+  <div class="zone zone-partial">
+    <header class="showbill">
+      <h2><span>Incomplete</span></h2>
+      <p>Half-solved antiques: recipes still missing part of their pairing, and mystery antiques whose recipe nobody has cracked yet.</p>
+      <div class="lights"></div>
+    </header><div class="grid" id="partial"></div></div>
+</main>
+<footer class="site-foot"><p>Item icons and stats from <a href="https://liquipedia.net/dota2/">Liquipedia</a>; antique stats from in-game screenshots where we have them. Game artwork © Valve. Item names follow Liquipedia's spelling.</p></footer>
+<div id="tip" popover="hint"></div>
+<script src="items.js"></script>
+<script>
+// "?" = unknown part, "a|b" = either one. [result, parts]
+// "a~b~c" = cycles through a, b, c in step with every other cycling slot
+const STAT = "Null Talisman~Bracer~Wraith Band";
+const combos = [
+  ["Slippers of the Abyss", ["Phase Boots", "Mask of Madness", "Talisman of Evasion", "Recipe"]],
+  ["Treads of Ermacor", ["Power Treads", "Vambrace"]],
+  ["Force Boots", ["Force Staff", "Boots of Speed", "Aether Lens"]],
+  ["Giant's Ring", ["Ring of Health", "Reaver", "Ogre Axe", "Recipe"]],
+  ["Timeless Relic", ["Fairy's Trinket", "Mystic Staff", "Recipe"]],
+  ["Spell Prism", ["Quickening Charm", "Ultimate Orb"]],
+  ["Minotaur Horn", ["Vanguard", "Sange"]],
+  ["Telescope", ["Aether Lens", "Keen Optic", "Ultimate Orb"]],
+  ["Elven Tunic", ["Pelt of the Old Wolf", "Hyperstone", "Talisman of Evasion", "Recipe"]],
+  ["Vambrace", [STAT, STAT, "Recipe"], "Vambrace (Intelligence)~Vambrace~Vambrace (Agility)"],  // result art follows the stat pair
+  ["Book of the Dead", ["Necronomicon 3", "Recipe"]],
+  ["Dagon 6", ["Dagon 5", "Recipe"]],
+  ["Trickster Cloak", ["Solar Crest", "Glimmer Cape"]],
+  ["Wand of the Brine", ["Kaya", "Mystic Staff"]],
+  ["Prince's Knife", ["Mage Slayer", "Falcon Blade"]],
+  ["Trident", ["Kaya", "Sange", "Yasha", "Recipe"]],
+  ["Watcher's Gaze", ["Desolator", "Helm of Iron Will"]],
+  ["Paladin Sword", ["Vampire Fangs", "Sange"]],
+  ["Ballista", ["Enchanted Quiver", "Dragon Lance"]],
+  ["Penta-Edged Sword", ["Broom Handle", "?"]],
+  ["Havoc Hammer", ["?", "?"]],
+  ["?", ["Crystalys", "?"]],
+];
+const results = new Set(combos.map(c => c[0]));
+const src = n => encodeURIComponent(n === "Dagon 6" ? "Dagon 5" : n).replaceAll("'", "%27");
+const icon = (n, item = n) => n === "?" ? `<span class="icon unknown">?</span>`
+  : `<img class="icon" src="icons/${src(n)}.png" alt=""${ITEMS[item] ? ` data-item="${item.replaceAll('"', "&quot;")}"` : ""}>`;
+// result icon; "a~b~c" art cycles with the recipe's cycling slots (same tooltip for every variant)
+const resultIcon = (name, art) => art
+  ? `<div class="cycle cycle-result">${art.split("~").map((a, k) => `<div${k ? "" : ' class="on"'}>${icon(a, name)}</div>`).join("")}</div>`
+  : icon(name);
+const label = n => n === "?" ? "Unknown" : n;
+const part = p => p.includes("~")
+  ? `<li><figure class="cycle">${p.split("~").map((n, k) => `<div${k ? "" : ' class="on"'}>${icon(n)}<figcaption>${label(n)}</figcaption></div>`).join("")}</figure></li>`
+  : "<li>" + p.split("|").map(n => `<figure>${icon(n)}<figcaption>${label(n)}</figcaption></figure>`).join('<span class="or">or</span>') + "</li>";
+for (const [name, parts, art] of combos)
+  (name === "?" || parts.includes("?") ? partial : known).insertAdjacentHTML("beforeend",
+    `<section><h3${ITEMS[name]?.antique && !ITEMS[name].partial ? "" : ' class="unconfirmed"'}>${label(name)}</h3>${resultIcon(name, art)}<ul>${parts.map(part).join("")}</ul></section>`);
+
+// every 2 s all cycling slots step together (pauses while one is hovered, so its tooltip can be read)
+let cycleK = 0;
+setInterval(() => {
+  if (document.querySelector(".cycle:hover")) return;
+  cycleK++;
+  for (const f of document.querySelectorAll(".cycle")) [...f.children].forEach((c, k) => c.classList.toggle("on", k === cycleK % f.children.length));
+}, 2000);
+
+// First scroll from the top glides the whole way down to the recipes (asked for; only from the very top,
+// every later scroll is native). Custom rAF glide so the curve and length are ours, not the browser's.
+{
+  const main = document.querySelector("main"), ease = p => p < .5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2;  // ease-in-out cubic
+  let gliding = false;
+  function glide() {
+    gliding = true;
+    const from = scrollY, to = main.offsetTop, t0 = performance.now(), dur = 950;
+    requestAnimationFrame(function step(now) {
+      const p = Math.min(1, (now - t0) / dur);
+      scrollTo({ top: from + (to - from) * ease(p), behavior: "instant" });
+      if (p < 1) requestAnimationFrame(step); else gliding = false;
+    });
+  }
+  const atTop = () => scrollY < 8;
+  addEventListener("wheel", e => {
+    if (gliding) return e.preventDefault();       // swallow wheel ticks during the glide so it can't stutter
+    if (e.deltaY > 0 && atTop()) { e.preventDefault(); glide(); }
+  }, { passive: false });
+  addEventListener("keydown", e => {
+    if (["ArrowDown", "PageDown", " "].includes(e.key) && atTop() && !gliding) { e.preventDefault(); glide(); }
+  });
+  document.querySelector(".scroll-cue").addEventListener("click", e => { e.preventDefault(); if (!gliding) glide(); });
+}
+
+
+// compact view: remembered between visits; a view transition morphs the grid where supported
+{
+  const box = document.querySelector("#compact"), grid = document.querySelector("#known");
+  box.checked = localStorage.getItem("compact") === "1";
+  grid.classList.toggle("compact", box.checked);
+  box.addEventListener("change", () => {
+    localStorage.setItem("compact", box.checked ? "1" : "0");
+    const flip = () => grid.classList.toggle("compact", box.checked);
+    document.startViewTransition ? document.startViewTransition(flip) : flip();
+  });
+}
+
+// wiki text is plain; antique.json text is trusted hand-written HTML
+const esc = s => s.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
+function card(n) {
+  const it = ITEMS[n], txt = s => it.antique ? s : esc(s);
+  const sub = results.has(n) || it.antique ? `<span class="t-antique">Antique</span>`
+    : it.cost ? `<span class="t-gold">${it.cost}</span>`
+    : it.tier ? `Tier ${it.tier} neutral` : "";
+  const target = it.target ?? it.abilities[0]?.target;
+  return `<div class="t-head"><img src="icons/${src(n)}.png" alt=""><div><p class="t-name">${esc(n)}</p><div class="t-sub">${sub}</div></div></div>
+  <div class="t-body">
+    ${target ? `<div class="t-ability">Ability: <b>${esc(target)}</b></div>` : ""}
+    ${it.stats.length ? `<ul class="t-stats">${it.stats.map(([v, l]) => `<li>+ <b>${esc(v)}</b> ${esc(l)}</li>`).join("")}</ul>` : ""}
+    ${it.abilities.map(a => `<div class="t-block ${a.kind === "Active" ? "active" : ""}">
+      <div>${a.kind}: ${esc(a.name)}<span class="t-cost">${a.health ? `<span class="hp">${a.health}</span>` : ""}${+a.mana ? `<span class="mp">${a.mana}</span>` : ""}${a.cd ? `<span class="cd">${a.cd}</span>` : ""}</span></div>
+      <p>${txt(a.desc)}</p>
+      ${a.traits?.length ? `<div class="t-traits">${a.traits.map(([k, v]) => `${esc(k)}: <b>${esc(v)}</b>`).join("<br>")}</div>` : ""}
+    </div>`).join("")}
+    ${(it.notes ?? []).map(t => `<div class="t-note">${t}</div>`).join("")}
+    ${it.lore ? `<div class="t-lore">${esc(it.lore)}</div>` : ""}
+    ${results.has(n) && !it.antique ? `<div class="t-src">Regular stats from Liquipedia. The Midway version may differ.</div>` : ""}
+  </div>`;
+}
+
+// Orbiting antiques around the carnival car. The motion itself is CSS (see .orbit); this only builds the
+// items and maps the ring from header.jpg pixels through the image's object-fit: cover / 50% 22%.
+const ART = [2880, 2160], RING = { x: 1440, y: 790, rx: 1060, ry: 150 };
+const LOOK = { backScale: .48, backGrey: .5, even: .75, lap: 64, bob: 16, count: 6, glow: .55, tint: .35, span: 18, logoW: 335, logoY: 90, textY: 75, introSize: .215, introLh: 1.17, introGap: .17 };  // tuned by eye
+const hero = document.querySelector(".hero"), orbitBox = document.querySelector(".orbit");
+const POOL = combos.map(c => c[0]).filter(n => ITEMS[n]);  // every antique with stats
+POOL.forEach(n => new Image().src = `icons/${src(n)}.png`);  // warm the cache so swaps never flash
+const faceHTML = n => `<div class="face" data-name="${n.replaceAll('"', "&quot;")}"><img src="icons/${src(n)}.png" alt=""><img class="grey" src="icons/${src(n)}.png" alt=""></div>`;
+function buildRing() {
+  const names = [...POOL].sort(() => Math.random() - .5).slice(0, LOOK.count);
+  // --d: this item's place on the ring as a share of a lap; --b: bob phase, staggered so neighbours alternate
+  orbitBox.innerHTML = names.map((n, i) => `<div class="orb" style="--d: calc(var(--lap) * ${i / names.length}); --b: ${(i * 1.7) % 4.6}s"><div class="orb-y"><div class="orb-bob">
+    <span class="thread"></span>${faceHTML(n)}</div></div></div>`).join("");
+}
+// Swap-out: each lap, as an item passes the back middle (hidden behind the cart), it becomes a random antique
+// that isn't on the ring. Read from its own z animation's clock, so it stays exact through pauses.
+let lastPhase = new Map();
+setInterval(() => {
+  const showing = new Set([...orbitBox.querySelectorAll(".face")].map(f => f.dataset.name));
+  for (const orb of orbitBox.children) {
+    const z = orb.getAnimations().find(a => a.animationName === "orb-z");
+    const phase = z?.effect.getComputedTiming().progress;  // this item's own lap progress (includes its delay); 0 = back middle
+    if (phase == null) continue;
+    if (phase < .1 && (lastPhase.get(orb) ?? 0) > .9) {  // a genuine wrap past the back middle, not a timing jump
+      const spare = POOL.filter(n => !showing.has(n));
+      if (spare.length) {
+        const n = spare[Math.random() * spare.length | 0], face = orb.querySelector(".face");
+        showing.delete(face.dataset.name); showing.add(n);
+        face.dataset.name = n;
+        for (const img of face.querySelectorAll("img")) img.src = `icons/${src(n)}.png`;
+      }
+    }
+    lastPhase.set(orb, phase);
+  }
+}, 200);
+function layout() {
+  const W = hero.clientWidth, H = hero.clientHeight, k = Math.max(W / ART[0], H / ART[1]);
+  const ox = (W - ART[0] * k) / 2, oy = (H - ART[1] * k) * .22;
+  Object.assign(orbitBox.style, { left: ox + RING.x * k + "px", top: oy + RING.y * k + "px" });
+  orbitBox.style.setProperty("--rx", RING.rx * k + "px");
+  orbitBox.style.setProperty("--ry", RING.ry * k + "px");
+}
+addEventListener("resize", layout);
+// Re-timing: pure angle-based motion (x = cos t) crawls at the far ends. Move 75% of the way toward constant
+// on-screen speed along the ellipse, then bake the x and y curves into CSS linear() easings.
+function retime() {
+  const N = 4096, q = RING.ry / RING.rx, A = LOOK.even, arc = new Float64Array(N + 1);
+  for (let i = 1; i <= N; i++) { const t = (i - .5) / N * 2 * Math.PI; arc[i] = arc[i - 1] + Math.hypot(Math.sin(t), q * Math.cos(t)); }
+  const angle = u => {  // u: share of a lap from the far right (0..1) -> ring angle
+    u = ((u % 1) + 1) % 1;
+    const target = u * arc[N];
+    let lo = 0, hi = N; while (hi - lo > 1) { const m = (lo + hi) >> 1; arc[m] < target ? lo = m : hi = m; }
+    const even = (lo + (target - arc[lo]) / (arc[hi] - arc[lo] || 1)) / N * 2 * Math.PI;
+    return (1 - A) * u * 2 * Math.PI + A * even;
+  };
+  const curve = f => `linear(${Array.from({ length: 65 }, (_, i) => f(i / 64).toFixed(4)).join(", ")})`;
+  orbitBox.style.setProperty("--ease-x", curve(p => (1 - Math.cos(angle(p / 2))) / 2));          // right -> left over half a lap
+  orbitBox.style.setProperty("--ease-y", curve(p => (Math.sin(angle(p / 2 - .25)) + 1) / 2));   // back -> front over half a lap
+}
+const glowKeys = document.head.appendChild(document.createElement("style"));
+function applyLook() {
+  const st = orbitBox.style, ht = document.querySelector(".hero-title").style;
+  ht.setProperty("--logo-w", LOOK.logoW + "px"); ht.setProperty("--logo-y", LOOK.logoY + "px"); ht.setProperty("--text-y", LOOK.textY + "px");
+  ht.setProperty("--intro-size", LOOK.introSize); ht.setProperty("--intro-lh", LOOK.introLh); ht.setProperty("--intro-gap", LOOK.introGap);
+  if (orbitBox.children.length !== LOOK.count) { buildRing(); lastPhase = new Map(); }
+  // glow peaks at the back middle (0%/100%) and is gone by span% of a lap either side
+  glowKeys.textContent = `@keyframes rope-glow { 0%, 100% { opacity: ${LOOK.glow}; } ${LOOK.span}%, ${100 - LOOK.span}% { opacity: 0; } }
+    @keyframes item-tint { 0%, 100% { opacity: ${LOOK.tint}; } ${LOOK.span}%, ${100 - LOOK.span}% { opacity: 0; } }`;
+  st.setProperty("--back-scale", LOOK.backScale); st.setProperty("--back-grey", LOOK.backGrey);
+  st.setProperty("--lap", LOOK.lap + "s"); st.setProperty("--bob", LOOK.bob + "px");
+  layout(); retime();
+}
+applyLook();
+
+
+
+new IntersectionObserver(([e]) => orbitBox.classList.toggle("offscreen", !e.isIntersecting)).observe(hero);
+
+
+// shortcut: JS positioning since Firefox lacks anchor positioning and interestfor
+document.addEventListener("pointerover", e => {
+  const t = e.target.closest("[data-item]");
+  if (!t) return;
+  const it = ITEMS[t.dataset.item];
+  tip.innerHTML = card(t.dataset.item);
+  tip.classList.toggle("verified", !!it.antique && !it.partial);  // stats from the user's in-game screenshots
+  tip.showPopover();
+  const r = t.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, gap = 12;
+  const x = r.right + gap + w <= innerWidth ? r.right + gap : Math.max(8, r.left - gap - w);
+  tip.style.left = x + "px";
+  tip.style.top = Math.min(Math.max(8, r.top - 8), innerHeight - h - 8) + "px";
+});
+document.addEventListener("pointerout", e => {
+  if (e.target.closest("[data-item]") && !e.relatedTarget?.closest?.("[data-item]")) tip.hidePopover();
+});
+
+</script>
+</html>

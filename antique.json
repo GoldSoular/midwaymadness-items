@@ -1,0 +1,19 @@
+{
+ "Penta-Edged Sword": {"antique": true, "stats": [["87", "Damage"], ["7", "Armor"], ["100", "Attack Range (Melee Only)"]],
+  "abilities": [{"kind": "Passive", "name": "Maiming Strike", "target": "Passive", "cd": "5", "desc": "Empowers your next attack, causing it to be a critical strike dealing <b>185%</b> damage, and slowing the target by <b>40%</b> movement speed and <b>60</b> attack speed for <b>3</b> seconds."}]},
+ "Treads of Ermacor": {"antique": true, "stats": [["70", "Movement Speed"], ["30", "Attack Speed"], ["12", "All Attributes"], ["30", "Selected Attribute"]],
+  "abilities": [{"kind": "Active", "name": "Switch Attribute", "target": "No Target", "desc": "Switches between <b>+30</b> Strength, <b>+30</b> Agility, or <b>+30</b> Intelligence. The other attributes receive <b>+12</b>."}],
+  "notes": ["Movement speed bonuses from multiple pairs of boots do not stack.", "<span class=str>Strength</span>: +275 Health and +5 Health Regeneration.", "<span class=agi>Agility</span>: +8 Armor and +40 Attack Speed.", "<span class=int>Intelligence</span>: +12% Max Mana and +5 Mana Regeneration."]},
+ "Slippers of the Abyss": {"antique": true, "stats": [["65", "Movement Speed"], ["50", "Damage (Melee)"], ["25", "Damage (Ranged)"], ["6", "Armor"], ["25%", "Lifesteal"], ["20%", "Evasion"]],
+  "abilities": [{"kind": "Active", "name": "Aqueous Rush", "target": "No Target", "health": "150", "mana": "20", "cd": "8", "desc": "Phase through units and gain <b>30%</b> bonus movement speed, <b>110</b> attack speed and <b>30%</b> slow resistance for <b>4</b> seconds. Ranged heroes gain <b>15%</b> bonus movement speed and <b>15%</b> slow resistance instead."}]},
+ "Pelt of the Old Wolf": {"antique": true, "target": "Passive", "stats": [["4", "Armor"], ["25", "Movement Speed"], ["16%", "Evasion"]], "abilities": []},
+ "Vambrace": {"antique": true, "stats": [["30", "Selected Attribute"], ["20", "All Attributes"]],
+  "abilities": [{"kind": "Active", "name": "Switch Attributes", "target": "No Target", "desc": "Activate to switch the active attribute between <span class=str>Strength</span>, <span class=agi>Agility</span>, and <span class=int>Intelligence</span>. Vambrace provides <b>+30</b> of the selected attribute and <b>+20</b> of the other two attributes."}],
+  "notes": ["<span class=str>Strength</span>: +350 Health and +6 Health Regeneration.", "<span class=agi>Agility</span>: +12 Armor and +40 Attack Speed.", "<span class=int>Intelligence</span>: +20% Max Mana and +6 Mana Regeneration."]},
+ "Prince's Knife": {"antique": true, "stats": [["200", "Health"], ["18%", "Magic Resistance"], ["5.5", "Health Regeneration"], ["4.3", "Mana Regeneration"], ["26", "Damage"]],
+  "abilities": [{"kind": "Passive", "name": "Hex", "target": "Passive", "cd": "10", "desc": "Your next attack hexes its target for <b>1.5</b> seconds. If that attack strikes multiple enemies at once, from a spell or from multiple attacks, every enemy struck is hexed. Enemies that cannot be crowd controlled take <b>200</b> magical damage instead."},
+                {"kind": "Passive", "name": "Mage Slayer", "target": "Passive", "desc": "Attacks burn enemies for <b>35</b> magical damage per second for <b>3</b> seconds."}]},
+ "Watcher's Gaze": {"antique": true, "partial": true, "stats": [],
+  "abilities": [{"kind": "Active", "name": "Petrify", "target": "No Target", "desc": "Petrifies enemies in a cone in front of you for <b>4</b> seconds."}],
+  "notes": ["Stats not known yet. Ability described by a Reddit comment; its name is a placeholder."]}
+}
